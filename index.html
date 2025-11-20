@@ -1,264 +1,387 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<script src="https://sdk.mercadopago.com/js/v2"></script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Checkout — Marmo Confecções</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Checkout — Marmo Confecções</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --accent: #0a0a0a;
+      --muted: #7a7a7a;
+      --radius: 12px;
+    }
 
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
 
-<style>
-  :root{
-    --bg:#f5f6f8;
-    --card:#ffffff;
-    --accent:#0a0a0a;
-    --muted:#7a7a7a;
-    --radius:12px;  
-  }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      padding: 28px;
+      color: #222;
+    }
 
-  *{box-sizing:border-box;margin:0;padding:0}
+    .wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+    }
 
-  body{
-    font-family:'Montserrat',sans-serif;
-    background:var(--bg);
-    padding:28px;
-    color:#222;
-  }
+    .steps-shell {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
 
-  .wrapper{ max-width:900px; margin:0 auto; }
+    .steps {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
 
-  .steps-shell{ display:flex; gap:18px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+    .step {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+    }
 
-  .steps{ flex:1; display:flex; gap:8px; align-items:center; }
+    .step .bubble {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #666;
+    }
 
-  .step{ flex:1; text-align:center; padding:8px 10px; color:var(--muted); font-weight:600; font-size:14px; }
+    .step.active {
+      color: var(--accent)
+    }
 
-  .step .bubble{
-    width:36px; height:36px; margin:0 auto 8px;
-    border-radius:50%; background:#eee;
-    display:flex; align-items:center; justify-content:center;
-    font-weight:700; color:#666;
-  }
+    .step.active .bubble {
+      background: var(--accent);
+      color: #fff;
+    }
 
-  .step.active{ color:var(--accent) }
-  .step.active .bubble{ background:var(--accent); color:#fff; }
+    .progress-bar {
+      height: 8px;
+      background: #e6e6e6;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
 
-  .progress-bar{ height:8px; background:#e6e6e6; border-radius:8px; overflow:hidden; margin-top:10px; }
-  .progress{ height:100%; width:0%; background:linear-gradient(90deg, #111, #444); transition:width .5s ease; }
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #111, #444);
+      transition: width .5s ease;
+    }
 
-  .card{
-    background:var(--card);
-    border-radius:var(--radius);
-    box-shadow:0 8px 30px rgba(16,24,40,0.06);
-    padding:22px;
-  }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 30px rgba(16, 24, 40, 0.06);
+      padding: 22px;
+    }
 
-  .grid{ display:grid; grid-template-columns:1fr 360px; gap:18px; }
-  .step-view{ min-height:380px; position:relative; overflow-y:auto; padding-right:8px; }
-  section.form-step{
-    position:absolute; inset:0; padding:6px;
-    transition: transform .45s, opacity .32s;
-    opacity:0; transform:translateX(30px); pointer-events:none;
-  }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 18px;
+    }
 
-  section.form-step.active{
-    opacity:1; transform:translateX(0); pointer-events:auto;
-  }
+    .step-view {
+      min-height: 380px;
+      position: relative;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
 
-  h2.title{ margin-bottom:12px; font-size:20px; }
+    section.form-step {
+      position: absolute;
+      inset: 0;
+      padding: 6px;
+      transition: transform .45s, opacity .32s;
+      opacity: 0;
+      transform: translateX(30px);
+      pointer-events: none;
+    }
 
-  label{ display:block; font-weight:600; font-size:13px; margin-top:12px; }
+    section.form-step.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
 
-  input{
-    width:100%; padding:10px 12px; margin-top:8px;
-    border-radius:10px; border:1px solid #ddd; font-size:14px;
-  }
+    h2.title {
+      margin-bottom: 12px;
+      font-size: 20px;
+    }
 
-  .row{ display:flex; gap:10px; }
-  .col{ flex:1; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      margin-top: 12px;
+    }
 
-  .btn{
-    padding:12px 16px; background:var(--accent);
-    color:#fff; border-radius:10px;
-    cursor:pointer; font-weight:700; border:0;
-  }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+    }
 
-  .btn.ghost{ background:transparent; color:var(--accent); border:1px solid #eee; }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
 
-  .actions{ margin-top:18px; display:flex; gap:10px; justify-content:space-between; }
+    .col {
+      flex: 1;
+    }
 
-  .summary{
-    background:#fbfbfb; border-radius:10px;
-    padding:14px; border:1px solid #f0f0f0;
-  }
+    .btn {
+      padding: 12px 16px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      border: 0;
+    }
 
-  .items{ max-height:220px; overflow:auto; margin-bottom:8px; padding-right:6px; }
-  .item{ display:flex; justify-content:space-between; margin:8px 0; font-size:14px; }
+    .btn.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid #eee;
+    }
 
-  #wallet_container{ margin-top:22px; }
-</style>
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .summary {
+      background: #fbfbfb;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #f0f0f0;
+    }
+
+    .items {
+      max-height: 220px;
+      overflow: auto;
+      margin-bottom: 8px;
+      padding-right: 6px;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="wrapper">
-
-  <!-- Barra de passos -->
-  <div class="steps-shell">
-    <div style="flex:1">
-      <div class="steps">
-        <div class="step active" id="label-step-1"><div class="bubble">1</div> Endereço</div>
-        <div class="step" id="label-step-2"><div class="bubble">2</div> Pagamento</div>
-        <div class="step"><div class="bubble">3</div> Finalização</div>
-      </div>
-      <div class="progress-bar"><div class="progress" id="progress"></div></div>
-    </div>
-    <div style="min-width:130px;text-align:right;color:#777;font-weight:600;">Checkout seguro</div>
-  </div>
-
-  <div class="card">
-    <div class="grid">
-
-      <!-- Coluna esquerda -->
-      <div>
-        <div class="step-view">
-
-          <!-- STEP 1 -->
-          <section id="step-1" class="form-step active">
-            <h2 class="title">Endereço de entrega</h2>
-
-            <label>CEP</label>
-            <input id="cep">
-
-            <label>Rua</label>
-            <input id="street">
-
-            <label>Bairro</label>
-            <input id="neighborhood">
-
-            <div class="row">
-              <div class="col">
-                <label>Cidade</label>
-                <input id="city">
-              </div>
-              <div style="width:110px">
-                <label>UF</label>
-                <input id="state" maxlength="2">
-              </div>
-            </div>
-
-            <label>Número</label>
-            <input id="number">
-
-            <label>Complemento</label>
-            <input id="complement">
-
-            <div class="actions">
-              <div class="small">Total: <strong id="preview-total">R$0,00</strong></div>
-              <button class="btn" id="to-payment">Continuar →</button>
-            </div>
-          </section>
-
-          <!-- STEP 2 -->
-          <section id="step-2" class="form-step">
-            <h2 class="title">Pagamento</h2>
-            <div id="wallet_container"></div>
-
-            <div class="actions">
-              <button class="btn ghost" id="back-to-address">← Voltar</button>
-            </div>
-          </section>
-
-        </div>
-      </div>
-
-      <!-- Coluna direita (Resumo) -->
-      <aside>
-        <div class="summary">
-          <h3>Resumo do pedido</h3>
-
-          <div id="items-list" class="items"></div>
-
-          <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:700">
-            <div>Total</div>
-            <div id="total-valor">R$0,00</div>
+  <div class="wrapper">
+    <div class="steps-shell">
+      <div style="flex:1">
+        <div class="steps">
+          <div class="step active" id="label-step-1">
+            <div class="bubble">1</div> Endereço
+          </div>
+          <div class="step" id="label-step-2">
+            <div class="bubble">2</div> Pagamento
+          </div>
+          <div class="step" id="label-step-3">
+            <div class="bubble">3</div> Finalização
           </div>
         </div>
-      </aside>
+        <div class="progress-bar">
+          <div class="progress" id="progress"></div>
+        </div>
+      </div>
+      <div style="min-width:130px;text-align:right;color:#777;font-weight:600;">Checkout seguro</div>
+    </div>
 
+    <div class="card">
+      <div class="grid">
+
+        <div>
+          <div class="step-view">
+
+            <!-- STEP 1 -->
+            <section id="step-1" class="form-step active">
+              <h2 class="title">Endereço de entrega</h2>
+              <label>CEP</label><input id="cep">
+              <label>Rua</label><input id="street">
+              <label>Bairro</label><input id="neighborhood">
+              <div class="row">
+                <div class="col">
+                  <label>Cidade</label><input id="city">
+                </div>
+                <div style="width:110px">
+                  <label>UF</label><input id="state" maxlength="2">
+                </div>
+              </div>
+              <label>Número</label><input id="number">
+              <label>Complemento</label><input id="complement">
+              <div class="actions">
+                <div class="small">Total: <strong id="preview-total">R$0,00</strong></div>
+                <button class="btn" id="to-payment">Continuar →</button>
+              </div>
+            </section>
+
+            <!-- STEP 2 -->
+            <section id="step-2" class="form-step">
+              <h2 class="title">Pagamento</h2>
+              <p>Escolha seu método de pagamento (simulado)</p>
+              <div class="actions">
+                <button class="btn ghost" id="back-to-address">← Voltar</button>
+                <button class="btn" id="to-finish">Finalizar →</button>
+              </div>
+            </section>
+
+            <!-- STEP 3 -->
+            <section id="step-3" class="form-step">
+              <h2 class="title">Finalização</h2>
+              <p>Sua compra foi realizada com sucesso!</p>
+              <p>Total pago: <strong id="final-total">R$0,00</strong></p>
+            </section>
+
+          </div>
+        </div>
+
+        <aside>
+          <div class="summary">
+            <h3>Resumo do pedido</h3>
+            <div id="items-list" class="items"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:700">
+              <div>Total</div>
+              <div id="total-valor">R$0,00</div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-// Carrinho fake só pra teste
-const cart = [
-  { name: "Produto Teste", qty: 1, price: 50 }
-];
+  <script>
+    /* ============================
+       LER CARRINHO
+    ============================ */
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-// Atualiza o resumo
-function updateSummary() {
-  const itemsList = document.getElementById("items-list");
-  const totalEl = document.getElementById("total-valor");
-  const preview = document.getElementById("preview-total");
+    if (cart.length === 0) {
+      alert("Seu carrinho está vazio. Voltando para a loja.");
+      window.location.href = "index.html";
+    }
 
-  let total = 0;
-  itemsList.innerHTML = "";
+    /* ============================
+       ATUALIZAR RESUMO
+    ============================ */
+    function updateSummary() {
+      const itemsList = document.getElementById("items-list");
+      const totalEl = document.getElementById("total-valor");
+      const preview = document.getElementById("preview-total");
+      let total = 0;
 
-  cart.forEach(p => {
-    total += p.price * p.qty;
-    itemsList.innerHTML += `
-      <div class="item">
-        <div>${p.name} x${p.qty}</div>
-        <div>R$${(p.price*p.qty).toFixed(2)}</div>
-      </div>
-    `;
-  });
+      itemsList.innerHTML = "";
 
-  window._total = total;
-  totalEl.textContent = "R$" + total.toFixed(2);
-  preview.textContent = "R$" + total.toFixed(2);
-}
-updateSummary();
+      cart.forEach(p => {
+        total += p.price * p.qty;
+        itemsList.innerHTML += `
+          <div class="item">
+            <div>${p.name} x${p.qty}</div>
+            <div>R$${(p.price * p.qty).toFixed(2)}</div>
+          </div>`;
+      });
 
-// Ir para pagamento
-document.getElementById("to-payment").onclick = async () => {
+      totalEl.textContent = "R$" + total.toFixed(2);
+      preview.textContent = "R$" + total.toFixed(2);
+      document.getElementById("final-total").textContent = "R$" + total.toFixed(2);
+    }
+    updateSummary();
 
-  const itemsMP = cart.map(p => ({
-    title: p.name,
-    quantity: p.qty,
-    unit_price: Number(p.price)
-  }));
+    /* ============================
+       NAVEGAÇÃO ENTRE PASSOS
+    ============================ */
+    document.getElementById("to-payment").onclick = () => {
+      document.getElementById("step-1").classList.remove("active");
+      document.getElementById("step-2").classList.add("active");
+      document.getElementById("label-step-1").classList.remove("active");
+      document.getElementById("label-step-2").classList.add("active");
+      document.getElementById("progress").style.width = "50%";
+    };
 
-  const req = await fetch("http://localhost:3001/create_preference", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: itemsMP })
-  });
+    document.getElementById("back-to-address").onclick = () => {
+      document.getElementById("step-2").classList.remove("active");
+      document.getElementById("step-1").classList.add("active");
+      document.getElementById("label-step-2").classList.remove("active");
+      document.getElementById("label-step-1").classList.add("active");
+      document.getElementById("progress").style.width = "0%";
+    };
 
-  const res = await req.json();
+    /* ============================================
+       🔥 INTEGRAÇÃO PAGBANK — REDIRECIONAMENTO
+    ============================================ */
+    async function criarPagamentoPagBank(total, items) {
+      const response = await fetch("http://localhost:3000/criar-pagamento", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          total: total,
+          items: items
+        })
+      });
 
-  if (!res.id) {
-    alert("Erro ao iniciar pagamento!");
-    return;
-  }
+      const data = await response.json();
+      return data.checkout_url;
+    }
 
-  document.getElementById("step-1").classList.remove("active");
-  document.getElementById("step-2").classList.add("active");
-  document.getElementById("label-step-1").classList.remove("active");
-  document.getElementById("label-step-2").classList.add("active");
-  document.getElementById("progress").style.width = "50%";
+    document.getElementById("to-finish").onclick = async () => {
+      const total = cart.reduce((acc, p) => acc + p.price * p.qty, 0);
 
-  const mp = new MercadoPago("APP_USR-a070dd55-58fb-49f3-b531-1d869b024d15", {
-    locale: "pt-BR",
-  });
+      const itemsFormatados = cart.map(p => ({
+        name: p.name,
+        quantity: p.qty,
+        unit_amount: Math.round(p.price * 100)
+      }));
 
-  mp.bricks().create("wallet", "wallet_container", {
-    initialization: { preferenceId: res.id }
-  });
-};
-</script>
+      const urlCheckout = await criarPagamentoPagBank(total, itemsFormatados);
 
+      if (urlCheckout) {
+        window.location.href = urlCheckout;
+      } else {
+        alert("Erro ao iniciar pagamento. Tente novamente.");
+      }
+    };
+  </script>
 </body>
 </html>
